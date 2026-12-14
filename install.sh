@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# skhub 一键安装：换服务器时跑这一条，把常用 AI 编程工具装齐。
+# 用法:
+#   ./install.sh              # 全部安装（默认 --ai all）
+#   ./install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
+#   ./install.sh --skip-gh    # 跳过 GitHub CLI
+# 幂等：重复运行只更新，不重复装。支持 Ubuntu/Debian。
+set -Eeuo pipefail
+
+AI="all"
+SKIP_GH=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --ai) AI="${2:?--ai 需要参数}"; shift 2 ;;
+    --skip-gh) SKIP_GH=1; shift ;;
+    *) echo "未知参数: $1" >&2; exit 1 ;;
+  esac
+done
+
+SKHUB_HOME="${SKHUB_HOME:-$HOME/.skhub}"
+mkdir -p "$SKHUB_HOME"
+log() { printf '\n==> %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+SUDO=""; [[ $EUID -ne 0 ]] && SUDO="sudo"
+
+# ---------- 基础依赖 ----------
+log "检查基础依赖 (git / python3 / node>=20)"
+have git || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq git; }
+have python3 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq python3; }
+if ! have node || [[ "$(node -v | sed 's/v\([0-9]*\).*/\1/')" -lt 20 ]]; then
+  log "安装 Node.js 22 LTS (Context7 / uipro 需要)"
+  curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO -E bash -
+  $SUDO apt-get install -y -qq nodejs
+fi
+node -v; python3 --version
+
+# ---------- GitHub CLI ----------
+if [[ $SKIP_GH -eq 0 ]] && ! have gh; then
+  log "安装 GitHub CLI (gh)"
+  $SUDO mkdir -p -m 755 /etc/apt/keyrings
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    | $SUDO tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+  $SUDO chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    | $SUDO tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+  $SUDO apt-get update -qq && $SUDO apt-get install -y -qq gh
+fi
+have gh && gh --version | head -1 || true
+
+# ---------- Addy Osmani agent-skills ----------
+log "安装 addyosmani/agent-skills"
+if [[ -d "$SKHUB_HOME/agent-skills/.git" ]]; then
+  git -C "$SKHUB_HOME/agent-skills" pull --ff-only -q || true
+else
+  git clone -q --depth 1 https://github.com/addyosmani/agent-skills.git "$SKHUB_HOME/agent-skills"
+fi
+# 把 skills 链接到各工具的全局 skills 目录
+link_skills() {
+  local dest="$1"; mkdir -p "$dest"
+  for d in "$SKHUB_HOME/agent-skills/skills"/*/; do
+    [[ -d "$d" ]] || continue
+    ln -sfn "${d%/}" "$dest/$(basename "$d")"
+  done
+  echo "  skills -> $dest"
+}
+case "$AI" in
+  claude)      link_skills "$HOME/.claude/skills" ;;
+  cursor)      link_skills "$HOME/.cursor/skills" ;;
+  codex|antigravity|all)
+    link_skills "$HOME/.agents/skills"
+    [[ "$AI" == "all" ]] && link_skills "$HOME/.claude/skills"
+    ;;
+  *) echo "不支持的 --ai: $AI" >&2; exit 1 ;;
+esac
+
+# ---------- UI/UX Pro Max (uipro) ----------
+log "安装 UI/UX Pro Max (ui-ux-pro-max-cli)"
+npm install -g --silent ui-ux-pro-max-cli
+if [[ "$AI" == "all" ]]; then
+  uipro init --ai all --global || uipro init --ai universal --global
+else
+  uipro init --ai "$AI" --global
+fi
+uipro --version || true
+
+# ---------- Context7 MCP ----------
+log "配置 Context7 MCP (查最新框架文档)"
+# Claude Code
+if have claude; then
+  claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp@latest 2>/dev/null \
+    || echo "  claude mcp 已存在或添加失败，跳过"
+fi
+# Cursor: 合并 ~/.cursor/mcp.json
+python3 - <<'PY'
+import json, os
+p = os.path.expanduser("~/.cursor/mcp.json")
+os.makedirs(os.path.dirname(p), exist_ok=True)
+cfg = {}
+if os.path.exists(p):
+    try: cfg = json.load(open(p))
+    except Exception: cfg = {}
+cfg.setdefault("mcpServers", {})["context7"] = {
+    "command": "npx", "args": ["-y", "@upstash/context7-mcp@latest"]}
+json.dump(cfg, open(p, "w"), indent=2)
+print("  context7 ->", p)
+PY
+# Codex: 追加 ~/.codex/config.toml（不存在 context7 段才写）
+mkdir -p "$HOME/.codex"
+if ! grep -q 'mcp_servers.context7' "$HOME/.codex/config.toml" 2>/dev/null; then
+  cat >> "$HOME/.codex/config.toml" <<'TOML'
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp@latest"]
+TOML
+  echo "  context7 -> ~/.codex/config.toml"
+fi
+
+log "完成。验证:"
+have gh && echo "  gh: $(gh --version | head -1)"
+have uipro && echo "  uipro: $(uipro --version 2>/dev/null || echo ok)"
+echo "  agent-skills: $SKHUB_HOME/agent-skills"
+echo "  Context7: 在提问里加 'use context7' 即可查最新文档"
+echo "提示: gh 首次使用先跑 gh auth login"
