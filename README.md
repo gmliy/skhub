@@ -33,7 +33,7 @@ git clone https://github.com/gmliy/skhub.git
 
 ```bash
 uipro init --ai all         # UI/UX Pro Max 挂进当前项目
-~/skhub/project.sh          # 同上，外加 agent-skills 链接进项目
+~/skhub/project.sh          # 同上（脚本版，可加 --ai codex 等参数）
 ```
 
 agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个挂。
