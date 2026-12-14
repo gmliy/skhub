@@ -29,6 +29,18 @@ git clone https://github.com/gmliy/skhub.git && cd skhub && ./install.sh
 agent-skills 克隆并链接到各工具的全局 skills 目录、uipro 全局安装、
 Context7 写入 Claude Code / Cursor / Codex 的 MCP 配置。
 
+## 挂载到某个项目
+
+全局装好后，进项目目录再挂载一遍（UI/UX Pro Max 项目级 init + agent-skills 链接进项目）：
+
+```bash
+cd /path/to/your/project && ~/skhub/project.sh            # 默认 --ai all
+~/skhub/project.sh --ai codex                             # claude | codex | cursor | antigravity | all
+```
+
+等价于在项目里手动跑 `uipro init --ai <工具>`，外加把 agent-skills 链进
+`.claude/skills/` 和 `.agents/skills/`。Context7 是全局 MCP，不用逐项目挂。
+
 ## 装完要手动做一次的
 
 - `gh auth login` 登录 GitHub
