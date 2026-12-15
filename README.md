@@ -27,7 +27,16 @@ bash install.sh
 cd ~/skhub && git pull && bash install.sh
 ```
 
-装完 `gh auth login` 登录一次，`agy` 首次运行按提示登录。脚本幂等，重复跑只更新。
+装完登录一次（都用设备码，手机浏览器打开链接输码批准即可）：
+
+```bash
+TERM=xterm-256color gh auth login --hostname github.com --git-protocol https --web
+npx -y ctx7 setup --antigravity --mcp --yes   # Context7 登录（可选，不登录也能用）
+agy                                            # 首次运行按提示登录
+```
+
+gh 那条带参数是为了跳过方向键菜单，网页终端里选菜单容易报 escape sequence 错误。
+脚本幂等，重复跑只更新。
 
 可选参数：
 
