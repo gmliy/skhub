@@ -10,21 +10,31 @@
 | [Context7 MCP](https://github.com/upstash/context7) | 查最新框架文档，不用过期 API |
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
+| [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy` |
 
 ## 新服务器安装
 
 ```bash
 git clone https://github.com/gmliy/skhub.git
+cd skhub
 ./install.sh
 ```
 
-装完 `gh auth login` 登录一次即可。脚本幂等，重复跑只更新。
+注意：克隆后必须先 `cd skhub` 再跑 `./install.sh`，在克隆目录外面跑会报 `No such file or directory`。
+已经克隆过的机器不用重新克隆，直接更新再装：
+
+```bash
+cd ~/skhub && git pull && ./install.sh
+```
+
+装完 `gh auth login` 登录一次，`agy` 首次运行按提示登录。脚本幂等，重复跑只更新。
 
 可选参数：
 
 ```bash
 ./install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
 ./install.sh --skip-gh      # 跳过 GitHub CLI
+./install.sh --skip-agy     # 跳过 Antigravity CLI (agy)
 ```
 
 ## 挂载到项目
@@ -41,4 +51,4 @@ agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个
 
 ## 更新
 
-重跑 `./install.sh`。
+在 skhub 目录里重跑 `./install.sh`。

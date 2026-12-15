@@ -4,15 +4,18 @@
 #   ./install.sh              # 全部安装（默认 --ai all）
 #   ./install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
 #   ./install.sh --skip-gh    # 跳过 GitHub CLI
+#   ./install.sh --skip-agy   # 跳过 Antigravity CLI (agy)
 # 幂等：重复运行只更新，不重复装。支持 Ubuntu/Debian。
 set -Eeuo pipefail
 
 AI="all"
 SKIP_GH=0
+SKIP_AGY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --ai) AI="${2:?--ai 需要参数}"; shift 2 ;;
     --skip-gh) SKIP_GH=1; shift ;;
+    --skip-agy) SKIP_AGY=1; shift ;;
     *) echo "未知参数: $1" >&2; exit 1 ;;
   esac
 done
@@ -24,9 +27,10 @@ have() { command -v "$1" >/dev/null 2>&1; }
 SUDO=""; [[ $EUID -ne 0 ]] && SUDO="sudo"
 
 # ---------- 基础依赖 ----------
-log "检查基础依赖 (git / python3 / node>=20)"
+log "检查基础依赖 (git / curl / python3 / node>=20)"
 have git || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq git; }
 have python3 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq python3; }
+have curl || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq curl ca-certificates; }
 if ! have node || [[ "$(node -v | sed 's/v\([0-9]*\).*/\1/')" -lt 20 ]]; then
   log "安装 Node.js 22 LTS (Context7 / uipro 需要)"
   curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO -E bash -
@@ -46,6 +50,24 @@ if [[ $SKIP_GH -eq 0 ]] && ! have gh; then
   $SUDO apt-get update -qq && $SUDO apt-get install -y -qq gh
 fi
 have gh && gh --version | head -1 || true
+
+# ---------- Antigravity CLI (agy) ----------
+# 官方安装器把 agy 装到 ~/.local/bin，重复跑即更新到最新版。
+# agy 装不上（网络/地区等）不中断其余工具的安装，只警告。
+if [[ $SKIP_AGY -eq 0 ]]; then
+  log "安装/更新 Antigravity CLI (agy)"
+  if curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+    export PATH="$HOME/.local/bin:$PATH"
+    # 保证以后新开的 shell 也能找到 agy（~/.local/bin 不一定在 PATH 里）
+    if ! grep -qs '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+      echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+    fi
+  else
+    echo "  警告: agy 安装失败，已跳过，其余工具继续安装" >&2
+  fi
+fi
+export PATH="$HOME/.local/bin:$PATH"
+have agy && agy --version 2>/dev/null | head -1 || true
 
 # ---------- Addy Osmani agent-skills ----------
 log "安装 addyosmani/agent-skills"
@@ -75,7 +97,8 @@ esac
 
 # ---------- UI/UX Pro Max (uipro) ----------
 log "安装 UI/UX Pro Max (ui-ux-pro-max-cli)"
-npm install -g --silent ui-ux-pro-max-cli
+# apt 装的 Node 全局目录归 root，非 root 用户直接 npm -g 会因权限失败，失败时用 sudo 重试
+npm install -g --silent ui-ux-pro-max-cli || $SUDO npm install -g --silent ui-ux-pro-max-cli
 if [[ "$AI" == "all" ]]; then
   uipro init --ai all --global || uipro init --ai universal --global
 else
@@ -118,7 +141,9 @@ fi
 
 log "完成。验证:"
 have gh && echo "  gh: $(gh --version | head -1)"
+have agy && echo "  agy: $(agy --version 2>/dev/null | head -1)"
 have uipro && echo "  uipro: $(uipro --version 2>/dev/null || echo ok)"
 echo "  agent-skills: $SKHUB_HOME/agent-skills"
 echo "  Context7: 在提问里加 'use context7' 即可查最新文档"
-echo "提示: gh 首次使用先跑 gh auth login"
+echo "提示: gh 首次使用先跑 gh auth login；agy 首次运行按提示登录"
+echo "提示: 当前 shell 若找不到 agy，先跑 export PATH=\"\$HOME/.local/bin:\$PATH\" 或重开终端"
