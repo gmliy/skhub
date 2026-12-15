@@ -59,14 +59,16 @@ bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex |
 
 ## 挂载到项目
 
-自己进项目目录后跑：
+UI/UX Pro Max 官方用法是挂进项目。自己进项目目录后跑：
 
 ```bash
-uipro init --ai all         # UI/UX Pro Max 挂进当前项目
-bash ~/skhub/project.sh          # 同上（脚本版，可加 --ai codex 等参数）
+bash ~/skhub/project.sh     # 默认挂给 agy，只生成 .agents/skills
+uipro init --ai all         # 挂给所有工具（会生成十几个工具目录，一般不用）
 ```
 
-agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个挂。
+install.sh 也已把 UI/UX Pro Max 和 agent-skills 链进 agy 的全局目录
+`~/.gemini/config/skills`，不挂项目 agy 也能用；挂进项目的好处是 skills
+随仓库走，换机器/分享给别人克隆下来就有。Context7 是全局 MCP 配置，不用逐个挂。
 Context7 已写入 agy / Cursor / Codex 的 MCP 配置，不登录也能用（匿名额度较低，
 免费账号的 API key 额度更高，key 不要写进这个公开仓库）。
 提问时加 `use context7` 即可查最新文档，agy 里可用 `/mcp` 查看连接状态。

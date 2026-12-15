@@ -2,12 +2,12 @@
 # skhub 项目挂载：在项目目录里运行，把 UI/UX Pro Max 挂进当前项目。
 # agent-skills 和 Context7 是全局配置，不需要逐项目挂。
 # 用法:
-#   bash ~/skhub/project.sh            # 默认 --ai all
+#   bash ~/skhub/project.sh            # 默认 --ai antigravity（只生成 .agents/skills）
 #   bash ~/skhub/project.sh --ai codex # claude|codex|cursor|antigravity|all
 # 前提: 已跑过 install.sh（uipro 已装）
 set -Eeuo pipefail
 
-AI="all"
+AI="antigravity"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --ai) AI="${2:?--ai 需要参数}"; shift 2 ;;

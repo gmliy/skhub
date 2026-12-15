@@ -124,6 +124,8 @@ case "$AI" in
   cursor)      link_skills "$HOME/.cursor/skills" ;;
   codex|antigravity|all)
     link_skills "$HOME/.agents/skills"
+    # agy 全局只读 ~/.gemini/config/skills（不读 ~/.agents/skills），必须单独链一份
+    [[ "$AI" == "antigravity" || "$AI" == "all" ]] && link_skills "$HOME/.gemini/config/skills"
     [[ "$AI" == "all" ]] && link_skills "$HOME/.claude/skills"
     ;;
   *) echo "不支持的 --ai: $AI" >&2; exit 1 ;;
@@ -137,6 +139,16 @@ if [[ "$AI" == "all" ]]; then
   uipro init --ai all --global || uipro init --ai universal --global
 else
   uipro init --ai "$AI" --global
+fi
+# uipro --global 把 skills 放进 ~/.gemini/skills，agy 官方全局目录是
+# ~/.gemini/config/skills，再链一份过去保证 agy 能读到 UI/UX Pro Max
+if [[ -d "$HOME/.gemini/skills" ]]; then
+  mkdir -p "$HOME/.gemini/config/skills"
+  for d in "$HOME/.gemini/skills"/*/; do
+    [[ -d "$d" ]] || continue
+    ln -sfn "${d%/}" "$HOME/.gemini/config/skills/$(basename "$d")"
+  done
+  echo "  uipro skills -> $HOME/.gemini/config/skills"
 fi
 uipro --version || true
 
