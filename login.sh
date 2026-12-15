@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# skhub 一键登录：新服务器装完后跑这一条，依次登录 gh / Context7 / agy。
+# skhub 一键登录：新服务器装完后跑这一条，依次登录 gh / Context7 / agy，
+# 以及已可选安装的 Codex / Claude Code（没装的自动跳过）。
 # 已登录的自动跳过，重复跑没副作用。全部用设备码，手机浏览器批准即可。
 # 用法:
 #   bash login.sh          # 全部
-#   bash login.sh gh       # 只登录某一个: gh | ctx7 | agy
+#   bash login.sh gh       # 只登录某一个: gh | ctx7 | agy | codex | claude
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -45,7 +46,33 @@ if want agy; then
   fi
 fi
 
+if want codex; then
+  if ! command -v codex >/dev/null 2>&1; then
+    [[ "$ONLY" == "codex" ]] && echo "未安装 Codex，先跑 bash install.sh --codex" >&2
+  elif codex login status >/dev/null 2>&1; then
+    log "Codex 已登录，跳过"
+  else
+    log "登录 Muse（手机打开链接输设备码批准）"
+    codex login --device-auth \
+      || echo "  Codex 登录未完成，可重跑 bash login.sh codex" >&2
+  fi
+fi
+
+if want claude; then
+  if ! command -v claude >/dev/null 2>&1; then
+    [[ "$ONLY" == "claude" ]] && echo "未安装 Claude Code，先跑 bash install.sh --claude" >&2
+  elif claude auth status >/dev/null 2>&1; then
+    log "Claude Code 已登录，跳过"
+  else
+    log "登录 Claude Code（手机打开链接登录，把授权码粘贴回来）"
+    claude auth login \
+      || echo "  Claude Code 登录未完成，可重跑 bash login.sh claude" >&2
+  fi
+fi
+
 log "登录状态汇总:"
 gh auth status 2>&1 | grep -E 'Logged in|not logged' || true
 printf '  Context7: '; npx -y ctx7 whoami 2>/dev/null | head -1
 if agy login --status >/dev/null 2>&1; then echo "  agy: 已登录"; else echo "  agy: 未登录"; fi
+command -v codex >/dev/null 2>&1 && { codex login status >/dev/null 2>&1 && echo "  codex: 已登录" || echo "  codex: 未登录"; }
+command -v claude >/dev/null 2>&1 && { claude auth status >/dev/null 2>&1 && echo "  claude: 已登录" || echo "  claude: 未登录"; }

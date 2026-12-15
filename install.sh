@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 # skhub 一键安装：换服务器时跑这一条，把常用 AI 编程工具装齐。
 # 用法:
-#   bash install.sh              # 全部安装（默认 --ai all）
-#   bash install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
+#   bash install.sh              # 默认安装，AI CLI 只装 Antigravity CLI (agy)
+#   bash install.sh --codex      # 额外装 Muse（可与 --claude 组合）
+#   bash install.sh --claude     # 额外装 Claude Code
+#   bash install.sh --all-ai     # agy + Codex + Claude Code 全装
+#   bash install.sh --skip-agy --codex  # 不要 agy，只装 Codex
 #   bash install.sh --skip-gh    # 跳过 GitHub CLI
-#   bash install.sh --skip-agy   # 跳过 Antigravity CLI (agy)
+#   bash install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
 # 幂等：重复运行只更新，不重复装。支持 Ubuntu/Debian。
 set -Eeuo pipefail
 
 AI="all"
 SKIP_GH=0
 SKIP_AGY=0
+WITH_CODEX=0
+WITH_CLAUDE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --ai) AI="${2:?--ai 需要参数}"; shift 2 ;;
     --skip-gh) SKIP_GH=1; shift ;;
     --skip-agy) SKIP_AGY=1; shift ;;
+    --agy) SKIP_AGY=0; shift ;;
+    --codex) WITH_CODEX=1; shift ;;
+    --claude) WITH_CLAUDE=1; shift ;;
+    --all-ai) SKIP_AGY=0; WITH_CODEX=1; WITH_CLAUDE=1; shift ;;
     *) echo "未知参数: $1" >&2; exit 1 ;;
   esac
 done
@@ -69,6 +78,30 @@ if [[ $SKIP_AGY -eq 0 ]]; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 have agy && agy --version 2>/dev/null | head -1 || true
+
+# ---------- Muse（可选，--codex / --all-ai）----------
+# 官方独立安装器装到 ~/.local/bin，重复跑即更新。装不上只警告，不中断其余安装。
+if [[ $WITH_CODEX -eq 1 ]]; then
+  log "安装/更新 Muse"
+  if curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh; then
+    export PATH="$HOME/.local/bin:$PATH"
+  else
+    echo "  警告: Codex 安装失败，已跳过，其余工具继续安装" >&2
+  fi
+  have codex && codex --version 2>/dev/null | head -1 || true
+fi
+
+# ---------- Claude Code（可选，--claude / --all-ai）----------
+# 官方原生安装器装到 ~/.local/bin/claude 并自动更新。装不上只警告，不中断其余安装。
+if [[ $WITH_CLAUDE -eq 1 ]]; then
+  log "安装/更新 Claude Code"
+  if curl -fsSL https://claude.ai/install.sh | bash; then
+    export PATH="$HOME/.local/bin:$PATH"
+  else
+    echo "  警告: Claude Code 安装失败，已跳过，其余工具继续安装" >&2
+  fi
+  have claude && claude --version 2>/dev/null | head -1 || true
+fi
 
 # ---------- Addy Osmani agent-skills ----------
 log "安装 addyosmani/agent-skills"
@@ -147,8 +180,10 @@ fi
 log "完成。验证:"
 have gh && echo "  gh: $(gh --version | head -1)"
 have agy && echo "  agy: $(agy --version 2>/dev/null | head -1)"
+have codex && echo "  codex: $(codex --version 2>/dev/null | head -1)"
+have claude && echo "  claude: $(claude --version 2>/dev/null | head -1)"
 have uipro && echo "  uipro: $(uipro --version 2>/dev/null || echo ok)"
 echo "  agent-skills: $SKHUB_HOME/agent-skills"
 echo "  Context7: 在提问里加 'use context7' 即可查最新文档"
-echo "提示: 登录只跑一条: bash login.sh（gh / Context7 / agy，已登录自动跳过）"
+echo "提示: 登录只跑一条: bash login.sh（gh / Context7 / agy 及已装的 Codex/Claude，已登录自动跳过）"
 echo "提示: 当前 shell 若找不到 agy，先跑 export PATH=\"\$HOME/.local/bin:\$PATH\" 或重开终端"

@@ -10,7 +10,9 @@
 | [Context7 MCP](https://github.com/upstash/context7) | 查最新框架文档，不用过期 API |
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
-| [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy` |
+| [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy`（**默认安装**） |
+| Muse | OpenAI 终端 AI 编程工具，命令 `codex`（可选，`--codex`） |
+| Claude Code | Anthropic 终端 AI 编程工具，命令 `claude`（可选，`--claude`） |
 
 ## 新服务器安装
 
@@ -33,16 +35,23 @@ cd ~/skhub && git pull && bash install.sh
 bash login.sh
 ```
 
-它依次登录 gh、Context7、agy（都用设备码，手机浏览器打开链接输码批准），
-已登录的自动跳过。只想登录某一个：`bash login.sh gh`（或 `ctx7` / `agy`）。
+它依次登录 gh、Context7、agy，以及已可选安装的 Codex / Claude Code
+（都用设备码，手机浏览器打开链接输码批准），已登录或没装的自动跳过。
+只想登录某一个：`bash login.sh gh`（或 `ctx7` / `agy` / `codex` / `claude`）。
 脚本幂等，重复跑只更新。
 
 可选参数：
 
+AI CLI 默认只装 Antigravity CLI（agy），Codex / Claude Code 按需加装：
+
 ```bash
-bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
+bash install.sh                # 默认：agy
+bash install.sh --codex        # agy + Muse
+bash install.sh --claude       # agy + Claude Code
+bash install.sh --all-ai       # agy + Codex + Claude Code 全装
+bash install.sh --skip-agy --codex   # 不要 agy，只装 Codex
 bash install.sh --skip-gh      # 跳过 GitHub CLI
-bash install.sh --skip-agy     # 跳过 Antigravity CLI (agy)
+bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
 ```
 
 ## 挂载到项目
