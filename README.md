@@ -61,10 +61,22 @@ bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex |
 
 UI/UX Pro Max 官方用法是挂进项目。自己进项目目录后跑：
 
+UI/UX Pro Max 挂给 agy（默认，Codex 也读这个目录）：
+
 ```bash
-bash ~/skhub/project.sh               # 默认挂给 agy，生成 .agents/skills（Codex 也读这个目录）
-bash ~/skhub/project.sh --ai claude   # 挂给 Claude Code，生成 .claude/skills
-bash ~/skhub/project.sh --ai cursor   # 挂给 Cursor，生成 .cursor/skills
+bash ~/skhub/project.sh
+```
+
+UI/UX Pro Max 挂给 Claude Code：
+
+```bash
+bash ~/skhub/project.sh --ai claude
+```
+
+UI/UX Pro Max 挂给 Cursor：
+
+```bash
+bash ~/skhub/project.sh --ai cursor
 ```
 
 install.sh 也已把 UI/UX Pro Max 和 agent-skills 链进 agy 的全局目录
