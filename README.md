@@ -22,6 +22,9 @@ cd skhub
 bash install.sh
 ```
 
+> 提示：这样默认安装的 AI CLI 就是 **Antigravity CLI（agy）**，不用加任何参数。
+> 想再加 Codex / Claude Code，见下方可选参数。
+
 注意：克隆后必须先 `cd skhub` 再跑 `bash install.sh`，在克隆目录外面跑会报 `No such file or directory`。脚本用 `bash install.sh` 跑，不依赖可执行权限。
 已经克隆过的机器不用重新克隆，直接更新再装：
 
