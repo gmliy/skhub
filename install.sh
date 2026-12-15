@@ -33,7 +33,8 @@ have python3 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq pytho
 have curl || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq curl ca-certificates; }
 if ! have node || [[ "$(node -v | sed 's/v\([0-9]*\).*/\1/')" -lt 20 ]]; then
   log "安装 Node.js 22 LTS (Context7 / uipro 需要)"
-  curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO -E bash -
+  # root 时 SUDO 为空，不能写 $SUDO -E（会变成直接执行 -E）；非 root 才需要 sudo -E 保留环境
+  curl -fsSL https://deb.nodesource.com/setup_22.x | ${SUDO:+$SUDO -E} bash -
   $SUDO apt-get install -y -qq nodejs
 fi
 node -v; python3 --version
