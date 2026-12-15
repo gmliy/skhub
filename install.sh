@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # skhub 一键安装：换服务器时跑这一条，把常用 AI 编程工具装齐。
 # 用法:
-#   ./install.sh              # 全部安装（默认 --ai all）
-#   ./install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
-#   ./install.sh --skip-gh    # 跳过 GitHub CLI
-#   ./install.sh --skip-agy   # 跳过 Antigravity CLI (agy)
+#   bash install.sh              # 全部安装（默认 --ai all）
+#   bash install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
+#   bash install.sh --skip-gh    # 跳过 GitHub CLI
+#   bash install.sh --skip-agy   # 跳过 Antigravity CLI (agy)
 # 幂等：重复运行只更新，不重复装。支持 Ubuntu/Debian。
 set -Eeuo pipefail
 

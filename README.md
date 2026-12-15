@@ -17,14 +17,14 @@
 ```bash
 git clone https://github.com/gmliy/skhub.git
 cd skhub
-./install.sh
+bash install.sh
 ```
 
-注意：克隆后必须先 `cd skhub` 再跑 `./install.sh`，在克隆目录外面跑会报 `No such file or directory`。
+注意：克隆后必须先 `cd skhub` 再跑 `bash install.sh`，在克隆目录外面跑会报 `No such file or directory`。脚本用 `bash install.sh` 跑，不依赖可执行权限。
 已经克隆过的机器不用重新克隆，直接更新再装：
 
 ```bash
-cd ~/skhub && git pull && ./install.sh
+cd ~/skhub && git pull && bash install.sh
 ```
 
 装完 `gh auth login` 登录一次，`agy` 首次运行按提示登录。脚本幂等，重复跑只更新。
@@ -32,9 +32,9 @@ cd ~/skhub && git pull && ./install.sh
 可选参数：
 
 ```bash
-./install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
-./install.sh --skip-gh      # 跳过 GitHub CLI
-./install.sh --skip-agy     # 跳过 Antigravity CLI (agy)
+bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
+bash install.sh --skip-gh      # 跳过 GitHub CLI
+bash install.sh --skip-agy     # 跳过 Antigravity CLI (agy)
 ```
 
 ## 挂载到项目
@@ -43,7 +43,7 @@ cd ~/skhub && git pull && ./install.sh
 
 ```bash
 uipro init --ai all         # UI/UX Pro Max 挂进当前项目
-~/skhub/project.sh          # 同上（脚本版，可加 --ai codex 等参数）
+bash ~/skhub/project.sh          # 同上（脚本版，可加 --ai codex 等参数）
 ```
 
 agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个挂。
@@ -51,4 +51,4 @@ agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个
 
 ## 更新
 
-在 skhub 目录里重跑 `./install.sh`。
+在 skhub 目录里重跑 `bash install.sh`。
