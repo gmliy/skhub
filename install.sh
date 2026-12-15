@@ -127,6 +127,7 @@ case "$AI" in
     # agy 全局只读 ~/.gemini/config/skills（不读 ~/.agents/skills），必须单独链一份
     [[ "$AI" == "antigravity" || "$AI" == "all" ]] && link_skills "$HOME/.gemini/config/skills"
     [[ "$AI" == "all" ]] && link_skills "$HOME/.claude/skills"
+    [[ "$AI" == "all" ]] && link_skills "$HOME/.cursor/skills"
     ;;
   *) echo "不支持的 --ai: $AI" >&2; exit 1 ;;
 esac
