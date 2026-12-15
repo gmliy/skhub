@@ -114,19 +114,23 @@ if have claude; then
   claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp@latest 2>/dev/null \
     || echo "  claude mcp 已存在或添加失败，跳过"
 fi
-# Cursor: 合并 ~/.cursor/mcp.json
+# Cursor (~/.cursor/mcp.json) 和 Antigravity/agy (~/.gemini/config/mcp_config.json)：
+# 两者都是 mcpServers JSON 结构，合并写入，不覆盖已有配置。
+# Context7 不登录也能用（匿名额度较低）；有免费 API key 时可自行在 args 里加 --api-key，
+# key 不要写进这个公开仓库。
 python3 - <<'PY'
 import json, os
-p = os.path.expanduser("~/.cursor/mcp.json")
-os.makedirs(os.path.dirname(p), exist_ok=True)
-cfg = {}
-if os.path.exists(p):
-    try: cfg = json.load(open(p))
-    except Exception: cfg = {}
-cfg.setdefault("mcpServers", {})["context7"] = {
-    "command": "npx", "args": ["-y", "@upstash/context7-mcp@latest"]}
-json.dump(cfg, open(p, "w"), indent=2)
-print("  context7 ->", p)
+for p in ["~/.cursor/mcp.json", "~/.gemini/config/mcp_config.json"]:
+    p = os.path.expanduser(p)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    cfg = {}
+    if os.path.exists(p):
+        try: cfg = json.load(open(p))
+        except Exception: cfg = {}
+    cfg.setdefault("mcpServers", {})["context7"] = {
+        "command": "npx", "args": ["-y", "@upstash/context7-mcp@latest"]}
+    json.dump(cfg, open(p, "w"), indent=2)
+    print("  context7 ->", p)
 PY
 # Codex: 追加 ~/.codex/config.toml（不存在 context7 段才写）
 mkdir -p "$HOME/.codex"

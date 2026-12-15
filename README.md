@@ -47,7 +47,9 @@ bash ~/skhub/project.sh          # 同上（脚本版，可加 --ai codex 等参
 ```
 
 agent-skills 和 Context7 已是全局配置，所有项目通用，不用逐个挂。
-提问时加 `use context7` 即可查最新文档。
+Context7 已写入 agy / Cursor / Codex 的 MCP 配置，不登录也能用（匿名额度较低，
+免费账号的 API key 额度更高，key 不要写进这个公开仓库）。
+提问时加 `use context7` 即可查最新文档，agy 里可用 `/mcp` 查看连接状态。
 
 ## 更新
 
