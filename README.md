@@ -63,7 +63,6 @@ UI/UX Pro Max 官方用法是挂进项目。自己进项目目录后跑：
 
 ```bash
 bash ~/skhub/project.sh     # 默认挂给 agy，只生成 .agents/skills
-uipro init --ai all         # 挂给所有工具（会生成十几个工具目录，一般不用）
 ```
 
 install.sh 也已把 UI/UX Pro Max 和 agent-skills 链进 agy 的全局目录
