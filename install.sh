@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # skhub 一键安装：换服务器时跑这一条，把常用 AI 编程工具装齐。
 # 用法:
-#   bash install.sh              # 默认安装，AI CLI 只装 Antigravity CLI (agy)
+#   bash install.sh              # 默认安装，AI CLI 装 Antigravity CLI (agy) + OpenCode v2
 #   bash install.sh --codex      # 额外装 Muse（可与 --claude 组合）
 #   bash install.sh --claude     # 额外装 Claude Code
-#   bash install.sh --all-ai     # agy + Codex + Claude Code 全装
-#   bash install.sh --skip-agy --codex  # 不要 agy，只装 Codex
+#   bash install.sh --all-ai     # agy + OpenCode + Codex + Claude Code 全装
+#   bash install.sh --skip-agy --codex  # 不要 agy，只装 Codex（OpenCode 仍默认装）
+#   bash install.sh --skip-opencode     # 不要 OpenCode
 #   bash install.sh --skip-gh    # 跳过 GitHub CLI
 #   bash install.sh --ai codex   # 只为某个工具装 skills: claude|codex|cursor|antigravity|all
 # 幂等：重复运行只更新，不重复装。支持 Ubuntu/Debian。
@@ -14,6 +15,7 @@ set -Eeuo pipefail
 AI="all"
 SKIP_GH=0
 SKIP_AGY=0
+SKIP_OPENCODE=0
 WITH_CODEX=0
 WITH_CLAUDE=0
 while [[ $# -gt 0 ]]; do
@@ -22,9 +24,11 @@ while [[ $# -gt 0 ]]; do
     --skip-gh) SKIP_GH=1; shift ;;
     --skip-agy) SKIP_AGY=1; shift ;;
     --agy) SKIP_AGY=0; shift ;;
+    --skip-opencode) SKIP_OPENCODE=1; shift ;;
+    --opencode) SKIP_OPENCODE=0; shift ;;
     --codex) WITH_CODEX=1; shift ;;
     --claude) WITH_CLAUDE=1; shift ;;
-    --all-ai) SKIP_AGY=0; WITH_CODEX=1; WITH_CLAUDE=1; shift ;;
+    --all-ai) SKIP_AGY=0; SKIP_OPENCODE=0; WITH_CODEX=1; WITH_CLAUDE=1; shift ;;
     *) echo "未知参数: $1" >&2; exit 1 ;;
   esac
 done
@@ -79,6 +83,35 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 have agy && agy --version 2>/dev/null | head -1 || true
 
+# ---------- OpenCode v2（默认安装，--skip-opencode 跳过）----------
+# 必须用 /v2/install，旧地址 opencode.ai/install 装的是 v1。
+# 官方安装器把二进制装到 ~/.opencode/bin，重复跑即更新到最新版。
+# 装不上（网络/地区等）不中断其余工具的安装，只警告。
+# 免费模型不用登录就能用；要用自己的模型再跑 bash login.sh opencode。
+if [[ $SKIP_OPENCODE -eq 0 ]]; then
+  log "安装/更新 OpenCode v2"
+  if curl -fsSL https://opencode.ai/v2/install | bash; then
+    export PATH="$HOME/.opencode/bin:$PATH"
+    # 安装器只往 ~/.bashrc 写 PATH，而 .bashrc 开头对非交互 shell 直接 return，
+    # 脚本/非交互终端里找不到 opencode；.bashrc 和 .profile 都补一份。
+    for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+      if ! grep -qs '\.opencode/bin' "$rc" 2>/dev/null; then
+        echo 'export PATH="$HOME/.opencode/bin:$PATH"' >> "$rc"
+      fi
+    done
+    # 再链一份到 /usr/local/bin，任何 shell 都能直接敲 opencode（尽力而为，失败不中断）
+    if [[ -x "$HOME/.opencode/bin/opencode" ]]; then
+      $SUDO ln -sfn "$HOME/.opencode/bin/opencode" /usr/local/bin/opencode 2>/dev/null || true
+      [[ -x "$HOME/.opencode/bin/opencode2" ]] \
+        && $SUDO ln -sfn "$HOME/.opencode/bin/opencode2" /usr/local/bin/opencode2 2>/dev/null || true
+    fi
+  else
+    echo "  警告: OpenCode 安装失败，已跳过，其余工具继续安装" >&2
+  fi
+fi
+export PATH="$HOME/.opencode/bin:$PATH"
+have opencode && opencode --version 2>/dev/null | head -1 || true
+
 # ---------- Muse（可选，--codex / --all-ai）----------
 # 官方独立安装器装到 ~/.local/bin，重复跑即更新。装不上只警告，不中断其余安装。
 if [[ $WITH_CODEX -eq 1 ]]; then
@@ -128,6 +161,8 @@ case "$AI" in
     [[ "$AI" == "antigravity" || "$AI" == "all" ]] && link_skills "$HOME/.gemini/config/skills"
     [[ "$AI" == "all" ]] && link_skills "$HOME/.claude/skills"
     [[ "$AI" == "all" ]] && link_skills "$HOME/.cursor/skills"
+    # OpenCode 全局 skills 目录是 ~/.opencode/skills
+    [[ "$AI" == "all" ]] && link_skills "$HOME/.opencode/skills"
     ;;
   *) echo "不支持的 --ai: $AI" >&2; exit 1 ;;
 esac
@@ -189,14 +224,23 @@ args = ["-y", "@upstash/context7-mcp@latest"]
 TOML
   echo "  context7 -> ~/.codex/config.toml"
 fi
+# OpenCode v2: 用它自己的命令写全局配置（mcp.servers 结构），不手写 JSON。
+# </dev/null 不能少：opencode 在脚本里不关 stdin 会一直等输入。
+if have opencode; then
+  opencode mcp add context7 --global -- npx -y @upstash/context7-mcp@latest </dev/null >/dev/null 2>&1 \
+    && echo "  context7 -> ~/.config/opencode/opencode.json" \
+    || echo "  opencode context7 已存在或添加失败，跳过"
+fi
 
 log "完成。验证:"
 have gh && echo "  gh: $(gh --version | head -1)"
 have agy && echo "  agy: $(agy --version 2>/dev/null | head -1)"
+have opencode && echo "  opencode: $(opencode --version 2>/dev/null | head -1)"
 have codex && echo "  codex: $(codex --version 2>/dev/null | head -1)"
 have claude && echo "  claude: $(claude --version 2>/dev/null | head -1)"
 have uipro && echo "  uipro: $(uipro --version 2>/dev/null || echo ok)"
 echo "  agent-skills: $SKHUB_HOME/agent-skills"
 echo "  Context7: 在提问里加 'use context7' 即可查最新文档"
 echo "提示: 登录只跑一条: bash login.sh（gh / Context7 / agy 及已装的 Codex/Claude，已登录自动跳过）"
-echo "提示: 当前 shell 若找不到 agy，先跑 export PATH=\"\$HOME/.local/bin:\$PATH\" 或重开终端"
+echo "提示: OpenCode 免费模型不用登录；要用自己的模型跑 bash login.sh opencode"
+echo "提示: 当前 shell 若找不到 agy/opencode，先跑 export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$PATH\" 或重开终端"

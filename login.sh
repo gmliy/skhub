@@ -4,10 +4,12 @@
 # 已登录的自动跳过，重复跑没副作用。全部用设备码，手机浏览器批准即可。
 # 用法:
 #   bash login.sh          # 全部
-#   bash login.sh gh       # 只登录某一个: gh | ctx7 | agy | codex | claude
+#   bash login.sh gh       # 只登录某一个: gh | ctx7 | agy | codex | claude | opencode
+# OpenCode 免费模型不用登录，所以默认全部登录里不包含它；
+# 要绑自己的模型账号时单独跑 bash login.sh opencode。
 set -uo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 # 网页终端的 TERM 经常是 dumb，gh 的菜单会因此报错；给个正常值
 [[ -z "${TERM:-}" || "$TERM" == "dumb" ]] && export TERM=xterm-256color
 
@@ -70,9 +72,20 @@ if want claude; then
   fi
 fi
 
+if [[ "$ONLY" == "opencode" ]]; then
+  if ! command -v opencode >/dev/null 2>&1; then
+    echo "未安装 OpenCode，先跑 bash install.sh" >&2
+  else
+    log "登录 OpenCode（选你要绑的模型服务商；免费模型不用登录）"
+    opencode auth login \
+      || echo "  OpenCode 登录未完成，可重跑 bash login.sh opencode" >&2
+  fi
+fi
+
 log "登录状态汇总:"
 gh auth status 2>&1 | grep -E 'Logged in|not logged' || true
 printf '  Context7: '; npx -y ctx7 whoami 2>/dev/null | head -1
 if agy login --status >/dev/null 2>&1; then echo "  agy: 已登录"; else echo "  agy: 未登录"; fi
 command -v codex >/dev/null 2>&1 && { codex login status >/dev/null 2>&1 && echo "  codex: 已登录" || echo "  codex: 未登录"; }
 command -v claude >/dev/null 2>&1 && { claude auth status >/dev/null 2>&1 && echo "  claude: 已登录" || echo "  claude: 未登录"; }
+command -v opencode >/dev/null 2>&1 && { if opencode auth list </dev/null 2>/dev/null | grep -qi 'no authenticated'; then echo "  opencode: 未绑账号（免费模型可用）"; else echo "  opencode: 已绑账号"; fi; }

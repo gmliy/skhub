@@ -11,6 +11,7 @@
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
 | [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy`（**默认安装**） |
+| [OpenCode](https://opencode.ai) | 终端 AI 编程工具 v2，命令 `opencode`（**默认安装**，免费模型不用登录） |
 | Muse | OpenAI 终端 AI 编程工具，命令 `codex`（可选，`--codex`） |
 | Claude Code | Anthropic 终端 AI 编程工具，命令 `claude`（可选，`--claude`） |
 
@@ -22,7 +23,7 @@ cd skhub
 bash install.sh
 ```
 
-> 提示：这样默认安装的 AI CLI 就是 **Antigravity CLI（agy）**，不用加任何参数。
+> 提示：这样默认安装的 AI CLI 是 **Antigravity CLI（agy）+ OpenCode v2**，不用加任何参数。
 > 想再加 Codex / Claude Code，见下方可选参数。
 
 注意：克隆后必须先 `cd skhub` 再跑 `bash install.sh`，在克隆目录外面跑会报 `No such file or directory`。脚本用 `bash install.sh` 跑，不依赖可执行权限。
@@ -40,19 +41,21 @@ bash login.sh
 
 它依次登录 gh、Context7、agy，以及已可选安装的 Codex / Claude Code
 （都用设备码，手机浏览器打开链接输码批准），已登录或没装的自动跳过。
-只想登录某一个：`bash login.sh gh`（或 `ctx7` / `agy` / `codex` / `claude`）。
+OpenCode 免费模型不用登录，不在默认登录里；要绑自己的模型账号单独跑 `bash login.sh opencode`。
+只想登录某一个：`bash login.sh gh`（或 `ctx7` / `agy` / `codex` / `claude` / `opencode`）。
 脚本幂等，重复跑只更新。
 
 可选参数：
 
-AI CLI 默认只装 Antigravity CLI（agy），Codex / Claude Code 按需加装：
+AI CLI 默认装 Antigravity CLI（agy）+ OpenCode v2，Codex / Claude Code 按需加装：
 
 ```bash
-bash install.sh                # 默认：agy
-bash install.sh --codex        # agy + Muse
-bash install.sh --claude       # agy + Claude Code
-bash install.sh --all-ai       # agy + Codex + Claude Code 全装
-bash install.sh --skip-agy --codex   # 不要 agy，只装 Codex
+bash install.sh                # 默认：agy + OpenCode v2
+bash install.sh --codex        # 再加 Muse
+bash install.sh --claude       # 再加 Claude Code
+bash install.sh --all-ai       # agy + OpenCode + Codex + Claude Code 全装
+bash install.sh --skip-agy --codex   # 不要 agy，只装 Codex（OpenCode 仍默认装）
+bash install.sh --skip-opencode      # 不要 OpenCode
 bash install.sh --skip-gh      # 跳过 GitHub CLI
 bash install.sh --ai codex     # 只为某个工具装 skills：claude | codex | cursor | antigravity
 ```
@@ -82,7 +85,7 @@ bash ~/skhub/project.sh --ai cursor
 install.sh 也已把 UI/UX Pro Max 和 agent-skills 链进 agy 的全局目录
 `~/.gemini/config/skills`，不挂项目 agy 也能用；挂进项目的好处是 skills
 随仓库走，换机器/分享给别人克隆下来就有。Context7 是全局 MCP 配置，不用逐个挂。
-Context7 已写入 agy / Cursor / Codex 的 MCP 配置，不登录也能用（匿名额度较低，
+Context7 已写入 agy / Cursor / Codex / OpenCode 的 MCP 配置，不登录也能用（匿名额度较低，
 免费账号的 API key 额度更高，key 不要写进这个公开仓库）。
 提问时加 `use context7` 即可查最新文档，agy 里可用 `/mcp` 查看连接状态。
 
