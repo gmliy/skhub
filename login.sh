@@ -5,8 +5,8 @@
 # 用法:
 #   bash login.sh          # 全部
 #   bash login.sh gh       # 只登录某一个: gh | ctx7 | agy | codex | claude | opencode
-# OpenCode 免费模型不用登录，所以默认全部登录里不包含它；
-# 要绑自己的模型账号时单独跑 bash login.sh opencode。
+# OpenCode 不在默认全部登录里；单独跑 bash login.sh opencode 逐个绑定
+# amd / 魔搭 / Gemini / NVIDIA 的密钥，已绑自动跳过，没有的回车跳过。
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
@@ -75,10 +75,30 @@ fi
 if [[ "$ONLY" == "opencode" ]]; then
   if ! command -v opencode >/dev/null 2>&1; then
     echo "未安装 OpenCode，先跑 bash install.sh" >&2
+  elif [[ ! -t 0 ]]; then
+    echo "  非交互终端，跳过 OpenCode 密钥绑定；在终端里跑 bash login.sh opencode" >&2
   else
-    log "登录 OpenCode（选你要绑的模型服务商；免费模型不用登录）"
-    opencode auth login \
-      || echo "  OpenCode 登录未完成，可重跑 bash login.sh opencode" >&2
+    log "绑定 OpenCode 模型服务商密钥（已绑自动跳过；没有的回车跳过，以后可重跑补绑）"
+    # 服务商配置由 install.sh 写好，这里只逐个粘密钥，密钥不进仓库。
+    bind_provider() {
+      local id="$1" label="$2" hint="$3" ans=""
+      if opencode auth list </dev/null 2>/dev/null | grep -F "$label" | grep -qi 'stored'; then
+        echo "  $label 已绑定，跳过"
+        return
+      fi
+      read -r -p "  绑定 $label？$hint [y=绑定 / 回车=跳过] " ans
+      case "$ans" in
+        y|Y)
+          opencode auth login "$id" \
+            || echo "  $label 绑定未完成，可重跑 bash login.sh opencode" >&2
+          ;;
+        *) echo "  跳过 $label" ;;
+      esac
+    }
+    bind_provider amd        "AMD Radeon"    "密钥在 developer.amd.com.cn 的 Token Factory 页复制，rc- 开头。"
+    bind_provider modelscope "ModelScope"    "密钥是魔搭个人中心的访问令牌。"
+    bind_provider gemini     "Google Gemini" "密钥在 Google AI Studio 创建。"
+    bind_provider nvidia     "NVIDIA"        "密钥在 build.nvidia.com 创建，需要手机验证。"
   fi
 fi
 
@@ -88,4 +108,12 @@ printf '  Context7: '; npx -y ctx7 whoami 2>/dev/null | head -1
 if agy login --status >/dev/null 2>&1; then echo "  agy: 已登录"; else echo "  agy: 未登录"; fi
 command -v codex >/dev/null 2>&1 && { codex login status >/dev/null 2>&1 && echo "  codex: 已登录" || echo "  codex: 未登录"; }
 command -v claude >/dev/null 2>&1 && { claude auth status >/dev/null 2>&1 && echo "  claude: 已登录" || echo "  claude: 未登录"; }
-command -v opencode >/dev/null 2>&1 && { if opencode auth list </dev/null 2>/dev/null | grep -qi 'no authenticated'; then echo "  opencode: 未绑账号（免费模型可用）"; else echo "  opencode: 已绑账号"; fi; }
+if command -v opencode >/dev/null 2>&1; then
+  bound="$(opencode auth list </dev/null 2>/dev/null | grep -i 'stored' || true)"
+  if [[ -n "$bound" ]]; then
+    echo "  opencode 已绑服务商:"
+    echo "$bound" | sed 's/^/    /'
+  else
+    echo "  opencode: 未绑服务商（跑 bash login.sh opencode 逐个绑定，没有的回车跳过）"
+  fi
+fi

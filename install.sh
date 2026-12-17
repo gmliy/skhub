@@ -85,12 +85,16 @@ have agy && agy --version 2>/dev/null | head -1 || true
 
 # ---------- OpenCode v2（默认安装，--skip-opencode 跳过）----------
 # 必须用 /v2/install，旧地址 opencode.ai/install 装的是 v1。
-# 官方安装器把二进制装到 ~/.opencode/bin，重复跑即更新到最新版。
+# 官方安装器把二进制装到 ~/.opencode/bin。
+# 版本锁定 2.5.1：2.6.x 的网页端需要更新的 iOS/Safari，手机打不开；
+# 手机支持后再去掉 --version 改回最新版。
 # 装不上（网络/地区等）不中断其余工具的安装，只警告。
-# 免费模型不用登录就能用；要用自己的模型再跑 bash login.sh opencode。
+# 模型服务商配置在下面 Context7 段之后合并写入；密钥不进仓库，
+# 装完跑 bash login.sh opencode 逐个粘贴（没有的回车跳过）。
+OPENCODE_VERSION="2.5.1"
 if [[ $SKIP_OPENCODE -eq 0 ]]; then
-  log "安装/更新 OpenCode v2"
-  if curl -fsSL https://opencode.ai/v2/install | bash; then
+  log "安装 OpenCode v$OPENCODE_VERSION（锁定版本，见上注释）"
+  if curl -fsSL https://opencode.ai/v2/install | bash -s -- --version "$OPENCODE_VERSION"; then
     export PATH="$HOME/.opencode/bin:$PATH"
     # 安装器只往 ~/.bashrc 写 PATH，而 .bashrc 开头对非交互 shell 直接 return，
     # 脚本/非交互终端里找不到 opencode；.bashrc 和 .profile 都补一份。
@@ -232,6 +236,72 @@ if have opencode; then
     || echo "  opencode context7 已存在或添加失败，跳过"
 fi
 
+# ---------- OpenCode 模型服务商配置 ----------
+# 合并写入 ~/.config/opencode/opencode.json：只更新下面 4 个服务商和默认模型，
+# 已有的 MCP、其他服务商等配置保留不动。密钥不在这里，装完跑
+# bash login.sh opencode 逐个粘贴（没有的回车跳过）。模型列表只留实测能用的，
+# 目录里自动带出的无用模型用 disabled 隐藏，免得列表里一堆用不上的。
+if [[ $SKIP_OPENCODE -eq 0 ]]; then
+  log "写入 OpenCode 模型服务商配置 (amd / 魔搭 / Gemini / NVIDIA)"
+  python3 - <<'PY'
+import json, os, time
+p = os.path.expanduser("~/.config/opencode/opencode.json")
+os.makedirs(os.path.dirname(p), exist_ok=True)
+cfg = {}
+if os.path.exists(p):
+    try:
+        cfg = json.load(open(p))
+    except Exception:
+        bak = p + ".bak-" + time.strftime("%Y%m%d%H%M%S")
+        os.rename(p, bak)
+        print("  原配置解析失败，已备份到", bak)
+
+def provider(name, env, base_url, models, disabled=()):
+    m = {x: {"name": x.rsplit("/", 1)[-1],
+             "capabilities": {"input": ["text"]}} for x in models}
+    m.update({x: {"disabled": True} for x in disabled})
+    return {"name": name,
+            "package": "@opencode/ai/providers/openai-compatible",
+            "env": [env],
+            "settings": {"baseURL": base_url},
+            "models": m}
+
+providers = cfg.setdefault("providers", {})
+# AMD Token Factory（基础档免费，rc- 开头密钥；7 个模型 2026-12-18 实测全通）
+providers["amd"] = provider(
+    "AMD Radeon", "RADEON_API_KEY",
+    "https://developer.amd.com.cn/radeon/api/v1",
+    ["DeepSeek-V4-Flash", "DeepSeek-V4.1-Flash", "GLM-5.3-Flash",
+     "MiMo-V2.6-Flash", "Hy4-flash", "Qwen4-35B-A3B", "Qwen3.8-27B"],
+    disabled=["Gemma-4-31B-IT", "MiniCPM-V-4.7-1B", "MiniCPM-V-4.7-35B-A3B",
+              "MiniCPM5-2B", "Qwen3.8-Flash-Next"])
+# 魔搭 ModelScope API-Inference（只留实测能调通的 4 个，旗舰模型该通道调不通）
+providers["modelscope"] = provider(
+    "ModelScope 魔搭", "MODELSCOPE_API_KEY",
+    "https://api-inference.modelscope.cn/v1",
+    ["Qwen/Qwen3.8-27B", "Qwen/Qwen4-35B-A3B",
+     "Qwen/Qwen3.8-Flash-Next", "ZhipuAI/GLM-4.7-Flash"],
+    disabled=["deepseek-ai/DeepSeek-V4-Pro-0813",
+              "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+              "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+              "Qwen/Qwen3.5-122B-A10B", "Qwen/Qwen3.5-27B",
+              "Qwen/Qwen3.5-35B-A3B", "Qwen/Qwen3.5-397B-A17B",
+              "ZhipuAI/GLM-5.2"])
+providers["gemini"] = provider(
+    "Google Gemini", "GEMINI_API_KEY",
+    "https://generativelanguage.googleapis.com/v1beta/openai/",
+    ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
+# NVIDIA 模型由目录自动带出，不用手写列表
+providers["nvidia"] = provider(
+    "NVIDIA", "NVIDIA_API_KEY",
+    "https://integrate.api.nvidia.com/v1", [])
+cfg["model"] = "amd/DeepSeek-V4-Flash"
+cfg.setdefault("$schema", "https://opencode.ai/config.json")
+json.dump(cfg, open(p, "w"), ensure_ascii=False, indent=2)
+print("  providers ->", p, "（默认模型 amd/DeepSeek-V4-Flash）")
+PY
+fi
+
 log "完成。验证:"
 have gh && echo "  gh: $(gh --version | head -1)"
 have agy && echo "  agy: $(agy --version 2>/dev/null | head -1)"
@@ -242,5 +312,5 @@ have uipro && echo "  uipro: $(uipro --version 2>/dev/null || echo ok)"
 echo "  agent-skills: $SKHUB_HOME/agent-skills"
 echo "  Context7: 在提问里加 'use context7' 即可查最新文档"
 echo "提示: 登录只跑一条: bash login.sh（gh / Context7 / agy 及已装的 Codex/Claude，已登录自动跳过）"
-echo "提示: OpenCode 免费模型不用登录；要用自己的模型跑 bash login.sh opencode"
+echo "提示: OpenCode 服务商配置已写好；跑 bash login.sh opencode 逐个粘密钥，没有的回车跳过"
 echo "提示: 当前 shell 若找不到 agy/opencode，先跑 export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$PATH\" 或重开终端"
