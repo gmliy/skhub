@@ -47,7 +47,7 @@ bash login.sh
 ## OpenCode 模型服务商
 
 install.sh 已把三个服务商的配置合并写入 `~/.config/opencode/opencode.json`
-（已有的 MCP 等配置保留不动），默认模型是 `amd/DeepSeek-V4-Flash`：
+（已有的 MCP 等配置保留不动），默认模型是 amd/DeepSeek-V4.1-Flash：
 
 | 服务商 | 模型 | 密钥在哪拿 |
 |---|---|---|
