@@ -290,15 +290,16 @@ providers["modelscope"] = provider(
 providers["gemini"] = provider(
     "Google Gemini", "GEMINI_API_KEY",
     "https://generativelanguage.googleapis.com/v1beta/openai/",
-    ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
-# NVIDIA 模型由目录自动带出，不用手写列表
-providers["nvidia"] = provider(
-    "NVIDIA", "NVIDIA_API_KEY",
-    "https://integrate.api.nvidia.com/v1", [])
-cfg["model"] = "amd/DeepSeek-V4-Flash"
+    ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    disabled=["gemini-3.8-flash"])
+# NVIDIA 未绑密钥时目录模型全是 401，禁用整个服务商（2026-12-19 实测）
+providers.pop("nvidia", None)
+cfg["disabled_providers"] = ["nvidia"]
+cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
+cfg["model"] = "amd/DeepSeek-V4.1-Flash"
 cfg.setdefault("$schema", "https://opencode.ai/config.json")
 json.dump(cfg, open(p, "w"), ensure_ascii=False, indent=2)
-print("  providers ->", p, "（默认模型 amd/DeepSeek-V4-Flash）")
+print("  providers ->", p, "（默认模型 amd/DeepSeek-V4.1-Flash）")
 PY
 fi
 

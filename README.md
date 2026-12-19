@@ -11,7 +11,7 @@
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
 | [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy`（**默认安装**） |
-| [OpenCode](https://opencode.ai) | 终端 AI 编程工具 v2，命令 `opencode`（**默认安装**，锁定 2.5.1，预置 AMD / 魔搭 / Gemini / NVIDIA 四个模型服务商配置） |
+| [OpenCode](https://opencode.ai) | 终端 AI 编程工具 v2，命令 `opencode`（**默认安装**，锁定 2.5.1，预置 AMD / 魔搭 / Gemini 三个模型服务商配置） |
 | Muse | OpenAI 终端 AI 编程工具，命令 `codex`（可选，`--codex`） |
 | Claude Code | Anthropic 终端 AI 编程工具，命令 `claude`（可选，`--claude`） |
 
@@ -46,15 +46,14 @@ bash login.sh
 
 ## OpenCode 模型服务商
 
-install.sh 已把四个服务商的配置合并写入 `~/.config/opencode/opencode.json`
+install.sh 已把三个服务商的配置合并写入 `~/.config/opencode/opencode.json`
 （已有的 MCP 等配置保留不动），默认模型是 `amd/DeepSeek-V4-Flash`：
 
 | 服务商 | 模型 | 密钥在哪拿 |
 |---|---|---|
 | AMD Radeon | DeepSeek-V4-Flash / V4.1-Flash、GLM-5.3-Flash、MiMo-V2.6-Flash、Hy4-flash、Qwen4-35B-A3B、Qwen3.8-27B | developer.amd.com.cn 的 Token Factory 页复制，`rc-` 开头 |
 | 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next、GLM-4.7-Flash | 魔搭个人中心的访问令牌 |
-| Google Gemini | gemini-3.8-flash、gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
-| NVIDIA | 目录自动带出 | build.nvidia.com 创建，需要手机验证 |
+| Google Gemini | gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
 
 密钥不进这个公开仓库。装完单独跑一条，逐个粘贴：
 
@@ -113,3 +112,4 @@ Context7 已写入 agy / Cursor / Codex / OpenCode 的 MCP 配置，不登录也
 ## 更新
 
 在 skhub 目录里重跑 `bash install.sh`。
+

@@ -98,7 +98,6 @@ if [[ "$ONLY" == "opencode" ]]; then
     bind_provider amd        "AMD Radeon"    "密钥在 developer.amd.com.cn 的 Token Factory 页复制，rc- 开头。"
     bind_provider modelscope "ModelScope"    "密钥是魔搭个人中心的访问令牌。"
     bind_provider gemini     "Google Gemini" "密钥在 Google AI Studio 创建。"
-    bind_provider nvidia     "NVIDIA"        "密钥在 build.nvidia.com 创建，需要手机验证。"
   fi
 fi
 
