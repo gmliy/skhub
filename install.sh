@@ -267,14 +267,16 @@ def provider(name, env, base_url, models, disabled=()):
             "models": m}
 
 providers = cfg.setdefault("providers", {})
-# AMD Token Factory（基础档免费，rc- 开头密钥；7 个模型 2026-12-18 实测全通）
+# AMD Token Factory（基础档免费，rc- 开头密钥；12 个聊天模型实测能用：
+# 前 7 个 2026-12-18，后 5 个 2026-12-19。带日期后缀的 DeepSeek 显示名
+# 不是 API 模型 ID，调用 404，不要加。Gemma 经常满载限流，回复慢）
 providers["amd"] = provider(
     "AMD Radeon", "RADEON_API_KEY",
     "https://developer.amd.com.cn/radeon/api/v1",
     ["DeepSeek-V4-Flash", "DeepSeek-V4.1-Flash", "GLM-5.3-Flash",
-     "MiMo-V2.6-Flash", "Hy4-flash", "Qwen4-35B-A3B", "Qwen3.8-27B"],
-    disabled=["Gemma-4-31B-IT", "MiniCPM-V-4.7-1B", "MiniCPM-V-4.7-35B-A3B",
-              "MiniCPM5-2B", "Qwen3.8-Flash-Next"])
+     "MiMo-V2.6-Flash", "Hy4-flash", "Qwen4-35B-A3B", "Qwen3.8-27B",
+     "Gemma-4-31B-IT", "MiniCPM-V-4.7-35B-A3B", "MiniCPM-V-4.7-1B",
+     "MiniCPM5-2B", "Qwen3.8-Flash-Next"])
 # 魔搭 ModelScope API-Inference（只留实测能调通的 4 个，旗舰模型该通道调不通）
 providers["modelscope"] = provider(
     "ModelScope 魔搭", "MODELSCOPE_API_KEY",
