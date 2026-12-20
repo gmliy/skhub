@@ -336,10 +336,10 @@ providers["nvidia"] = provider(
               "nvidia/riva-translate-4b-instruct-v2"])
 cfg["disabled_providers"] = []
 cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
-cfg["model"] = "opencode/muse-ember-1.1-free"
+cfg["model"] = "amd/DeepSeek-V4.1-Flash"
 cfg.setdefault("$schema", "https://opencode.ai/config.json")
 json.dump(cfg, open(p, "w"), ensure_ascii=False, indent=2)
-print("  providers ->", p, "（默认模型 opencode/muse-ember-1.1-free）")
+print("  providers ->", p, "（默认模型 amd/DeepSeek-V4.1-Flash）")
 PY
 fi
 
