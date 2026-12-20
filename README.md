@@ -11,7 +11,7 @@
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
 | [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy`（**默认安装**） |
-| [OpenCode](https://opencode.ai) | 终端 AI 编程工具 v2，命令 `opencode`（**默认安装**，锁定 2.5.1，预置 AMD / 魔搭 / Gemini 三个模型服务商配置） |
+| [OpenCode](https://opencode.ai) | 终端 AI 编程工具 v2，命令 `opencode`（**默认安装**，锁定 2.5.1，预置 AMD / 魔搭 / Gemini / 阿里百炼四个模型服务商配置） |
 | Muse | OpenAI 终端 AI 编程工具，命令 `codex`（可选，`--codex`） |
 | Claude Code | Anthropic 终端 AI 编程工具，命令 `claude`（可选，`--claude`） |
 
@@ -46,7 +46,7 @@ bash login.sh
 
 ## OpenCode 模型服务商
 
-install.sh 已把三个服务商的配置合并写入 `~/.config/opencode/opencode.json`
+install.sh 已把四个服务商的配置合并写入 `~/.config/opencode/opencode.json`
 （已有的 MCP 等配置保留不动），默认模型是 opencode/muse-ember-1.1-free（OpenCode 内置免费模型，无需密钥；免费列表可能变化，下线后手动切 amd/DeepSeek-V4.1-Flash 或魔搭 Qwen3.8-27B）：
 
 | 服务商 | 模型 | 密钥在哪拿 |
@@ -54,6 +54,7 @@ install.sh 已把三个服务商的配置合并写入 `~/.config/opencode/openco
 | AMD Radeon | DeepSeek-V4-Flash / V4.1-Flash、GLM-5.3-Flash、MiMo-V2.6-Flash、Hy4-flash、Qwen4-35B-A3B、Qwen3.8-27B | developer.amd.com.cn 的 Token Factory 页复制，`rc-` 开头 |
 | 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next、GLM-4.7-Flash | 魔搭个人中心的访问令牌 |
 | Google Gemini | gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
+| 阿里百炼 Bailian | qwen4-max、glm-5.4、kimi-k3.1-pro、deepseek-v4.1-flash-1214（免费额度每款 1M Token，到期日见 install.sh 注释） | 百炼控制台 API Key 页创建（华北2北京，`sk-` 开头，只显示一次）；用前先给这几个模型开启“用完即停”，否则额度用完转按量付费 |
 
 密钥不进这个公开仓库。装完单独跑一条，逐个粘贴：
 

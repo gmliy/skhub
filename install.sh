@@ -237,12 +237,12 @@ if have opencode; then
 fi
 
 # ---------- OpenCode 模型服务商配置 ----------
-# 合并写入 ~/.config/opencode/opencode.json：只更新下面 4 个服务商和默认模型，
+# 合并写入 ~/.config/opencode/opencode.json：只更新下面 5 个服务商和默认模型，
 # 已有的 MCP、其他服务商等配置保留不动。密钥不在这里，装完跑
 # bash login.sh opencode 逐个粘贴（没有的回车跳过）。模型列表只留实测能用的，
 # 目录里自动带出的无用模型用 disabled 隐藏，免得列表里一堆用不上的。
 if [[ $SKIP_OPENCODE -eq 0 ]]; then
-  log "写入 OpenCode 模型服务商配置 (amd / 魔搭 / Gemini / NVIDIA)"
+  log "写入 OpenCode 模型服务商配置 (amd / 魔搭 / Gemini / 百炼 / NVIDIA)"
   python3 - <<'PY'
 import json, os, time
 p = os.path.expanduser("~/.config/opencode/opencode.json")
@@ -294,6 +294,16 @@ providers["gemini"] = provider(
     "https://generativelanguage.googleapis.com/v1beta/openai/",
     ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
     disabled=["gemini-3.8-flash"])
+# 阿里云百炼（华北2北京免费额度，每款 1M Token；2026-12-20 核查：
+# qwen4-max 到期 2027-02-14、glm-5.4 到期 2027-03-05、
+# kimi-k3.1-pro 到期 2027-02-02、deepseek-v4.1-flash-1214 到期 2027-03-16。
+# 用前必须在百炼控制台给这几个模型开启“用完即停”，否则额度用完转按量付费。
+# 密钥在百炼控制台 API Key 页创建（华北2地域，sk- 开头，只显示一次））
+providers["bailian"] = provider(
+    "阿里百炼 Bailian", "DASHSCOPE_API_KEY",
+    "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    ["qwen4-max", "glm-5.4", "kimi-k3.1-pro",
+     "deepseek-v4.1-flash-1214"])
 # NVIDIA 未绑密钥时目录模型全是 401，禁用整个服务商（2026-12-19 实测）
 providers.pop("nvidia", None)
 cfg["disabled_providers"] = ["nvidia"]
