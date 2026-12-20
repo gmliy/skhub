@@ -47,7 +47,7 @@ bash login.sh
 ## OpenCode 模型服务商
 
 install.sh 已把三个服务商的配置合并写入 `~/.config/opencode/opencode.json`
-（已有的 MCP 等配置保留不动），默认模型是 amd/DeepSeek-V4.1-Flash：
+（已有的 MCP 等配置保留不动），默认模型是 opencode/muse-ember-1.1-free（OpenCode 内置免费模型，无需密钥；免费列表可能变化，下线后手动切 amd/DeepSeek-V4.1-Flash 或魔搭 Qwen3.8-27B）：
 
 | 服务商 | 模型 | 密钥在哪拿 |
 |---|---|---|
