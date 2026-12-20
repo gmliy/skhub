@@ -309,28 +309,31 @@ providers["bailian"] = provider(
     ["qwen4-max", "glm-5.4", "kimi-k3.1-pro",
      "deepseek-v4.1-flash-1017"])
 # NVIDIA NIM 免费开发者密钥（build.nvidia.com 生成，nvapi- 开头，需手机号验证；
-# 2026-12-20 实测 8 个候选只调通 3 个：qwen4-35b-a3b 4 秒、
-# nemotron-3.5-lightning 3 秒、laguna-xs 22 秒，均含工具调用。
+# 2026-12-20 实测调通（含工具调用）：qwen4-35b-a3b 4 秒、
+# nemotron-3.5-lightning 3 秒、laguna-xs 22 秒、
+# nemotron-3.5-super-vl-120b 7 秒、inkling-2-mini 6 秒、
+# inkling-2-small 39 秒（曾报 overloaded 重试后成功）。
 # kimi-k3.1-pro / glm-5.3-flash / minimax-m3.1-flash / step-5-preview
-# 多次等满 90-120 秒无回复，nemotron-3-ultra 报 DEGRADED，均已隐藏；
-# 以后排队缓解可再测再加。目录自动带出的审核/翻译等杂模型一并隐藏）
+# 当晚多次等满 90-120 秒无回复（免费通道排队），官网标 Free Endpoint，
+# 按用户要求先加入，堵的时候换其他模型。nemotron-3-ultra 报 DEGRADED、
+# nemotron-3.5-bolt 两次超时，隐藏；目录带出的审核/翻译等杂模型一并隐藏）
 providers["nvidia"] = provider(
     "NVIDIA 英伟达", "NVIDIA_API_KEY",
     "https://integrate.api.nvidia.com/v1",
-    ["qwen/qwen4-35b-a3b",
+    ["moonshotai/kimi-k3.1-pro", "qwen/qwen4-35b-a3b",
+     "z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash",
+     "stepfun-ai/step-5-preview",
+     "nvidia/nemotron-3.5-super-vl-120b-a12b",
      "nvidia/nemotron-3.5-lightning-30b-a3b",
-     "poolside/laguna-xs-2.1"],
-    disabled=["moonshotai/kimi-k3.1-pro", "z-ai/glm-5.3-flash",
-              "minimaxai/minimax-m3.1-flash", "stepfun-ai/step-5-preview",
-              "nvidia/nemotron-3-ultra-550b-a55b",
+     "poolside/laguna-xs-2.1",
+     "thinkingmachines/inkling-2-mini",
+     "thinkingmachines/inkling-2-small"],
+    disabled=["nvidia/nemotron-3-ultra-550b-a55b",
+              "nvidia/nemotron-3.5-bolt-e4b",
               "nvidia/ising-calibration-1.5-31b",
               "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
               "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-              "nvidia/nemotron-3.5-bolt-e4b",
-              "nvidia/nemotron-3.5-super-vl-120b-a12b",
-              "nvidia/riva-translate-4b-instruct-v2",
-              "thinkingmachines/inkling-2-mini",
-              "thinkingmachines/inkling-2-small"])
+              "nvidia/riva-translate-4b-instruct-v2"])
 cfg["disabled_providers"] = []
 cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
 cfg["model"] = "opencode/muse-ember-1.1-free"
