@@ -308,9 +308,30 @@ providers["bailian"] = provider(
     "https://dashscope.aliyuncs.com/compatible-mode/v1",
     ["qwen4-max", "glm-5.4", "kimi-k3.1-pro",
      "deepseek-v4.1-flash-1017"])
-# NVIDIA 未绑密钥时目录模型全是 401，禁用整个服务商（2026-12-19 实测）
-providers.pop("nvidia", None)
-cfg["disabled_providers"] = ["nvidia"]
+# NVIDIA NIM 免费开发者密钥（build.nvidia.com 生成，nvapi- 开头，需手机号验证；
+# 2026-12-20 实测 8 个候选只调通 3 个：qwen4-35b-a3b 4 秒、
+# nemotron-3.5-lightning 3 秒、laguna-xs 22 秒，均含工具调用。
+# kimi-k3.1-pro / glm-5.3-flash / minimax-m3.1-flash / step-5-preview
+# 多次等满 90-120 秒无回复，nemotron-3-ultra 报 DEGRADED，均已隐藏；
+# 以后排队缓解可再测再加。目录自动带出的审核/翻译等杂模型一并隐藏）
+providers["nvidia"] = provider(
+    "NVIDIA 英伟达", "NVIDIA_API_KEY",
+    "https://integrate.api.nvidia.com/v1",
+    ["qwen/qwen4-35b-a3b",
+     "nvidia/nemotron-3.5-lightning-30b-a3b",
+     "poolside/laguna-xs-2.1"],
+    disabled=["moonshotai/kimi-k3.1-pro", "z-ai/glm-5.3-flash",
+              "minimaxai/minimax-m3.1-flash", "stepfun-ai/step-5-preview",
+              "nvidia/nemotron-3-ultra-550b-a55b",
+              "nvidia/ising-calibration-1.5-31b",
+              "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+              "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+              "nvidia/nemotron-3.5-bolt-e4b",
+              "nvidia/nemotron-3.5-super-vl-120b-a12b",
+              "nvidia/riva-translate-4b-instruct-v2",
+              "thinkingmachines/inkling-2-mini",
+              "thinkingmachines/inkling-2-small"])
+cfg["disabled_providers"] = []
 cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
 cfg["model"] = "opencode/muse-ember-1.1-free"
 cfg.setdefault("$schema", "https://opencode.ai/config.json")
