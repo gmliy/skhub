@@ -54,7 +54,7 @@ install.sh 已把四个服务商的配置合并写入 `~/.config/opencode/openco
 | AMD Radeon | DeepSeek-V4-Flash / V4.1-Flash、GLM-5.3-Flash、MiMo-V2.6-Flash、Hy4-flash、Qwen4-35B-A3B、Qwen3.8-27B | developer.amd.com.cn 的 Token Factory 页复制，`rc-` 开头 |
 | 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next、GLM-4.7-Flash | 魔搭个人中心的访问令牌 |
 | Google Gemini | gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
-| 阿里百炼 Bailian | qwen4-max、glm-5.4、kimi-k3.1-pro、deepseek-v4.1-flash-1017、qwen4-35b-a3b（免费额度每款 1M Token，到期日见 install.sh 注释） | 百炼控制台 API Key 页创建（华北2北京，`sk-` 开头，只显示一次）；用前先给这几个模型开启“用完即停”，否则额度用完转按量付费 |
+| 阿里百炼 Bailian | qwen4-max、glm-5.4、kimi-k3.1-pro、deepseek-v4.1-flash-1017（免费额度每款 1M Token，到期日见 install.sh 注释） | 百炼控制台 API Key 页创建（华北2北京，`sk-` 开头，只显示一次）；用前先给这几个模型开启“用完即停”，否则额度用完转按量付费 |
 
 密钥不进这个公开仓库。装完单独跑一条，逐个粘贴：
 

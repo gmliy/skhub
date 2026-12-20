@@ -298,7 +298,8 @@ providers["gemini"] = provider(
 # qwen4-max 到期 2027-02-14、glm-5.4 到期 2027-03-05、
 # kimi-k3.1-pro 到期 2027-02-02、
 # deepseek-v4.1-flash-1214 免费额度已用完，2026-12-20 移除、
-# deepseek-v4.1-flash-1017 到期 2027-01-17、qwen4-35b-a3b 到期 2027-03-05。
+# deepseek-v4.1-flash-1017 到期 2027-01-17。
+# qwen4-35b-a3b 免费额度已用完，2026-12-20 移除。
 # 其余有额度模型多为语音/图像/决策专用，OpenCode 用不上，未接入。
 # 用前必须在百炼控制台给这几个模型开启“用完即停”，否则额度用完转按量付费。
 # 密钥在百炼控制台 API Key 页创建（华北2地域，sk- 开头，只显示一次））
@@ -306,8 +307,7 @@ providers["bailian"] = provider(
     "阿里百炼 Bailian", "DASHSCOPE_API_KEY",
     "https://dashscope.aliyuncs.com/compatible-mode/v1",
     ["qwen4-max", "glm-5.4", "kimi-k3.1-pro",
-     "deepseek-v4.1-flash-1017",
-     "qwen4-35b-a3b"])
+     "deepseek-v4.1-flash-1017"])
 # NVIDIA 未绑密钥时目录模型全是 401，禁用整个服务商（2026-12-19 实测）
 providers.pop("nvidia", None)
 cfg["disabled_providers"] = ["nvidia"]
