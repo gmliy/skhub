@@ -55,7 +55,7 @@ install.sh 已把五个服务商的配置合并写入 `~/.config/opencode/openco
 | 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next、GLM-4.7-Flash | 魔搭个人中心的访问令牌 |
 | Google Gemini | gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
 | 阿里百炼 Bailian | qwen4-max、glm-5.4、kimi-k3.1-pro、deepseek-v4.1-flash-1017（免费额度每款 1M Token，到期日见 install.sh 注释） | 百炼控制台 API Key 页创建（华北2北京，`sk-` 开头，只显示一次）；用前先给这几个模型开启“用完即停”，否则额度用完转按量付费 |
-| NVIDIA 英伟达 | kimi-k3.1-pro、qwen4-35b-a3b、glm-5.3-flash、minimax-m3.1-flash、step-5-preview、nemotron-3.5-super-vl-120b、nemotron-3.5-lightning、laguna-xs-2.1、inkling-2-mini/small（2026-12-20 实测：后 6 个调通，Kimi/GLM/MiniMax/Step 当晚排队超时，先加入） | build.nvidia.com 生成，nvapi- 开头，需先过手机号验证 |
+| NVIDIA 英伟达 | qwen4-35b-a3b、nemotron-3.5-super-vl-120b、nemotron-3.5-lightning、laguna-xs-2.1、inkling-2-mini/small（2026-12-20 实测调通的 6 个；Kimi/GLM/MiniMax/Step 多次排队超时，2026-12-21 移除） | build.nvidia.com 生成，nvapi- 开头，需先过手机号验证 |
 
 密钥不进这个公开仓库。装完单独跑一条，逐个粘贴：
 
