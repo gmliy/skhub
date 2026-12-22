@@ -286,12 +286,12 @@ if have opencode; then
 fi
 
 # ---------- OpenCode 模型服务商配置 ----------
-# 合并写入 ~/.config/opencode/opencode.json：只更新下面 5 个服务商和默认模型，
+# 合并写入 ~/.config/opencode/opencode.json：只更新下面 4 个服务商和默认模型，
 # 已有的 MCP、其他服务商等配置保留不动。密钥不在这里，装完跑
 # bash login.sh opencode 逐个粘贴（没有的回车跳过）。模型列表只留实测能用的，
 # 目录里自动带出的无用模型用 disabled 隐藏，免得列表里一堆用不上的。
 if [[ $SKIP_OPENCODE -eq 0 ]]; then
-  log "写入 OpenCode 模型服务商配置 (amd / 魔搭 / Gemini / 百炼 / NVIDIA)"
+  log "写入 OpenCode 模型服务商配置 (amd / 魔搭 / Gemini / NVIDIA)"
   python3 - <<'PY'
 import json, os, time
 p = os.path.expanduser("~/.config/opencode/opencode.json")
@@ -343,20 +343,6 @@ providers["gemini"] = provider(
     "https://generativelanguage.googleapis.com/v1beta/openai/",
     ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
     disabled=["gemini-3.8-flash"])
-# 阿里云百炼（华北2北京免费额度，每款 1M Token；2026-12-20 核查：
-# qwen4-max 到期 2027-02-14、glm-5.4 到期 2027-03-05、
-# kimi-k3.1-pro 到期 2027-02-02、
-# deepseek-v4.1-flash-1214 免费额度已用完，2026-12-20 移除、
-# deepseek-v4.1-flash-1017 到期 2027-01-17。
-# qwen4-35b-a3b 免费额度已用完，2026-12-20 移除。
-# 其余有额度模型多为语音/图像/决策专用，OpenCode 用不上，未接入。
-# 用前必须在百炼控制台给这几个模型开启“用完即停”，否则额度用完转按量付费。
-# 密钥在百炼控制台 API Key 页创建（华北2地域，sk- 开头，只显示一次））
-providers["bailian"] = provider(
-    "阿里百炼 Bailian", "DASHSCOPE_API_KEY",
-    "https://dashscope.aliyuncs.com/compatible-mode/v1",
-    ["qwen4-max", "glm-5.4", "kimi-k3.1-pro",
-     "deepseek-v4.1-flash-1017"])
 # NVIDIA NIM 免费开发者密钥（build.nvidia.com 生成，nvapi- 开头，需手机号验证；
 # 2026-12-20 实测调通（含工具调用）：qwen4-35b-a3b 4 秒、
 # nemotron-3.5-lightning 3 秒、laguna-xs 22 秒、
@@ -383,6 +369,8 @@ providers["nvidia"] = provider(
               "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
               "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
               "nvidia/riva-translate-4b-instruct-v2"])
+# 阿里云百炼配置已于 2026-12-22 按用户要求删除；重跑安装时清掉旧配置
+providers.pop("bailian", None)
 cfg["disabled_providers"] = []
 cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
 cfg["model"] = "amd/DeepSeek-V4.1-Flash"
