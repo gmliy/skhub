@@ -326,18 +326,20 @@ providers["amd"] = provider(
      "MiMo-V2.6-Flash", "Hy4-flash", "Qwen4-35B-A3B", "Qwen3.8-27B",
      "Gemma-4-31B-IT", "MiniCPM-V-4.7-35B-A3B", "MiniCPM-V-4.7-1B",
      "MiniCPM5-2B", "Qwen3.8-Flash-Next"])
-# 魔搭 ModelScope API-Inference（只留实测能调通的 4 个，旗舰模型该通道调不通）
+# 魔搭 ModelScope API-Inference（只留实测能调通的 3 个，旗舰模型该通道调不通；
+# GLM-4.7-Flash 2026-12-22 两次实测超时：75 秒无回复、90 秒重试中报速率限制/
+# 访问量过大，按用户要求移除并隐藏，以后通道通了可再加）
 providers["modelscope"] = provider(
     "ModelScope 魔搭", "MODELSCOPE_API_KEY",
     "https://api-inference.modelscope.cn/v1",
     ["Qwen/Qwen3.8-27B", "Qwen/Qwen4-35B-A3B",
-     "Qwen/Qwen3.8-Flash-Next", "ZhipuAI/GLM-4.7-Flash"],
+     "Qwen/Qwen3.8-Flash-Next"],
     disabled=["deepseek-ai/DeepSeek-V4-Pro-0813",
               "deepseek-ai/DeepSeek-V4.1-Flash-1017",
               "deepseek-ai/DeepSeek-V4.1-Flash-1214",
               "Qwen/Qwen3.5-122B-A10B", "Qwen/Qwen3.5-27B",
               "Qwen/Qwen3.5-35B-A3B", "Qwen/Qwen3.5-397B-A17B",
-              "ZhipuAI/GLM-5.2"])
+              "ZhipuAI/GLM-5.2", "ZhipuAI/GLM-4.7-Flash"])
 providers["gemini"] = provider(
     "Google Gemini", "GEMINI_API_KEY",
     "https://generativelanguage.googleapis.com/v1beta/openai/",

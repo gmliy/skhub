@@ -53,7 +53,7 @@ install.sh 已把四个服务商的配置合并写入 `~/.config/opencode/openco
 | 服务商 | 模型 | 密钥在哪拿 |
 |---|---|---|
 | AMD Radeon | DeepSeek-V4-Flash / V4.1-Flash、GLM-5.3-Flash、MiMo-V2.6-Flash、Hy4-flash、Qwen4-35B-A3B、Qwen3.8-27B | developer.amd.com.cn 的 Token Factory 页复制，`rc-` 开头 |
-| 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next、GLM-4.7-Flash | 魔搭个人中心的访问令牌 |
+| 魔搭 ModelScope | Qwen3.8-27B、Qwen4-35B-A3B、Qwen3.8-Flash-Next（GLM-4.7-Flash 2026-12-22 两次实测超时已移除） | 魔搭个人中心的访问令牌 |
 | Google Gemini | gemini-3.5-flash-lite、gemini-3.1-flash-lite | Google AI Studio 创建 |
 | NVIDIA 英伟达 | qwen4-35b-a3b、nemotron-3.5-super-vl-120b、nemotron-3.5-lightning、laguna-xs-2.1、inkling-2-mini/small（2026-12-20 实测调通的 6 个；Kimi/GLM/MiniMax/Step 多次排队超时，2026-12-21 移除） | build.nvidia.com 生成，nvapi- 开头，需先过手机号验证 |
 
