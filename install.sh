@@ -375,10 +375,10 @@ providers["nvidia"] = provider(
 providers.pop("bailian", None)
 cfg["disabled_providers"] = []
 cfg["provider"] = {"gemini": {"blacklist": ["gemini-3.8-flash"]}}
-cfg["model"] = "amd/DeepSeek-V4.1-Flash"
+cfg["model"] = "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
 cfg.setdefault("$schema", "https://opencode.ai/config.json")
 json.dump(cfg, open(p, "w"), ensure_ascii=False, indent=2)
-print("  providers ->", p, "（默认模型 amd/DeepSeek-V4.1-Flash）")
+print("  providers ->", p, "（默认模型 nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b）")
 PY
 fi
 
