@@ -192,6 +192,55 @@ if [[ -d "$HOME/.gemini/skills" ]]; then
 fi
 uipro --version || true
 
+# ---------- 额外精选技能（单个挑选，不整仓装） ----------
+# vercel-react-best-practices / webapp-testing / skill-creator /
+# verification-before-completion / ponytail
+# 只稀疏克隆用到的技能目录，重复运行拉上游最新。
+log "安装额外精选技能 (5 个)"
+clone_or_pull_sparse() {
+  local dir="$1" url="$2" sub="$3"
+  if [[ -d "$SKHUB_HOME/$dir/.git" ]]; then
+    git -C "$SKHUB_HOME/$dir" sparse-checkout add "$sub" >/dev/null 2>&1 || true
+    git -C "$SKHUB_HOME/$dir" pull --ff-only -q || true
+  else
+    git clone -q --depth 1 --filter=blob:none --sparse "$url" "$SKHUB_HOME/$dir" \
+      && git -C "$SKHUB_HOME/$dir" sparse-checkout set "$sub"
+  fi
+}
+# 格式: 仓库目录|仓库地址|技能子目录|链接名
+EXTRA_SKILLS=(
+  "vercel-agent-skills|https://github.com/vercel-labs/agent-skills.git|skills/react-best-practices|vercel-react-best-practices"
+  "anthropics-skills|https://github.com/anthropics/skills.git|skills/webapp-testing|webapp-testing"
+  "anthropics-skills|https://github.com/anthropics/skills.git|skills/skill-creator|skill-creator"
+  "obra-superpowers|https://github.com/obra/superpowers.git|skills/verification-before-completion|verification-before-completion"
+  "ponytail|https://github.com/DietrichGebert/ponytail.git|skills/ponytail|ponytail"
+)
+link_extra_skills() {
+  local dest="$1"; mkdir -p "$dest"
+  local entry dir url sub name
+  for entry in "${EXTRA_SKILLS[@]}"; do
+    IFS='|' read -r dir url sub name <<< "$entry"
+    [[ -d "$SKHUB_HOME/$dir/$sub" ]] || continue
+    ln -sfn "$SKHUB_HOME/$dir/$sub" "$dest/$name"
+  done
+  echo "  extra skills -> $dest"
+}
+for entry in "${EXTRA_SKILLS[@]}"; do
+  IFS='|' read -r dir url sub name <<< "$entry"
+  clone_or_pull_sparse "$dir" "$url" "$sub" || echo "  $name 拉取失败，跳过"
+done
+case "$AI" in
+  claude)      link_extra_skills "$HOME/.claude/skills" ;;
+  cursor)      link_extra_skills "$HOME/.cursor/skills" ;;
+  codex|antigravity|all)
+    link_extra_skills "$HOME/.agents/skills"
+    [[ "$AI" == "antigravity" || "$AI" == "all" ]] && link_extra_skills "$HOME/.gemini/config/skills"
+    [[ "$AI" == "all" ]] && link_extra_skills "$HOME/.claude/skills"
+    [[ "$AI" == "all" ]] && link_extra_skills "$HOME/.cursor/skills"
+    [[ "$AI" == "all" ]] && link_extra_skills "$HOME/.opencode/skills"
+    ;;
+esac
+
 # ---------- Context7 MCP ----------
 log "配置 Context7 MCP (查最新框架文档)"
 # Claude Code
