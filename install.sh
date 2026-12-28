@@ -241,6 +241,27 @@ case "$AI" in
     ;;
 esac
 
+# ---------- Agent Reach（只读搜/读各平台，技能给 AI CLI 加载）----------
+# Panniantong/Agent-Reach：uv 装 GitHub release 包（PyPI 同名包不是它，不要装）。
+# setup 开默认渠道（GitHub/YouTube/B站/V2EX/网页）并把技能装到 ~/.agents/skills；
+# agy 只读 ~/.gemini/config/skills、OpenCode 读 ~/.opencode/skills，再各链一份。
+# 其余平台（小红书/Twitter/Reddit 等）按需 agent-reach add <渠道>，可能要用户本人登录。
+# 装不上只警告，不中断其余安装。
+log "安装 Agent Reach (只读搜/读各平台)"
+if ! have uv; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh || echo "  警告: uv 安装失败，跳过 Agent Reach" >&2
+  export PATH="/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+fi
+if have uv; then
+  if uv tool install --force https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip      && agent-reach setup >/dev/null; then
+    mkdir -p "/root/.gemini/config/skills" "/root/.opencode/skills"
+    [[ -d "/root/.agents/skills/agent-reach" ]]       && ln -sfn "/root/.agents/skills/agent-reach" "/root/.gemini/config/skills/agent-reach"       && ln -sfn "/root/.agents/skills/agent-reach" "/root/.opencode/skills/agent-reach"
+    agent-reach version || true
+  else
+    echo "  警告: Agent Reach 安装失败，已跳过，其余工具继续安装" >&2
+  fi
+fi
+
 # ---------- Context7 MCP ----------
 log "配置 Context7 MCP (查最新框架文档)"
 # Claude Code
