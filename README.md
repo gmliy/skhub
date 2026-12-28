@@ -9,7 +9,7 @@
 | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani 工程技能集：spec / plan / build / test / review / ship |
 | [Context7 MCP](https://github.com/upstash/context7) | 查最新框架文档，不用过期 API |
 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 前端设计系统与 UI 规范 |
-| 额外精选技能 | 单个挑选、稀疏克隆：vercel-react-best-practices（Vercel React/Next.js 性能规范）、webapp-testing + skill-creator（Anthropic 官方）、verification-before-completion（obra/superpowers）、ponytail（最小改动） |
+| 额外精选技能 | 单个挑选、稀疏克隆：vercel-react-best-practices（Vercel React/Next.js 性能规范）、webapp-testing + skill-creator（Anthropic 官方）、verification-before-completion（obra/superpowers）、ponytail（最小改动）、mattpocock/skills 精选 7 个（grill-me/grilling/handoff/domain-modeling/codebase-design/triage/improve-codebase-architecture） |
 | [Agent Reach](https://github.com/Panniantong/Agent-Reach) | 只读搜/读各平台（GitHub/YouTube/B站/V2EX/网页默认开，小红书/Twitter/Reddit 等按需 agent-reach add 渠道），技能装给各 AI CLI |
 | [GitHub CLI](https://cli.github.com) | 命令行操作 GitHub |
 | [Antigravity CLI](https://antigravity.google/docs/getting-started/) | Google 终端 AI 编程工具，命令 `agy`（**默认安装**） |

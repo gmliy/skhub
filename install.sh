@@ -194,9 +194,11 @@ uipro --version || true
 
 # ---------- 额外精选技能（单个挑选，不整仓装） ----------
 # vercel-react-best-practices / webapp-testing / skill-creator /
-# verification-before-completion / ponytail
+# verification-before-completion / ponytail /
+# mattpocock 精选 7 个（grill-me/grilling/handoff/domain-modeling/
+# codebase-design/triage/improve-codebase-architecture；整仓与现有技能重叠多，不全装）
 # 只稀疏克隆用到的技能目录，重复运行拉上游最新。
-log "安装额外精选技能 (5 个)"
+log "安装额外精选技能 (12 个)"
 clone_or_pull_sparse() {
   local dir="$1" url="$2" sub="$3"
   if [[ -d "$SKHUB_HOME/$dir/.git" ]]; then
@@ -214,6 +216,13 @@ EXTRA_SKILLS=(
   "anthropics-skills|https://github.com/anthropics/skills.git|skills/skill-creator|skill-creator"
   "obra-superpowers|https://github.com/obra/superpowers.git|skills/verification-before-completion|verification-before-completion"
   "ponytail|https://github.com/DietrichGebert/ponytail.git|skills/ponytail|ponytail"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/productivity/grill-me|grill-me"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/productivity/grilling|grilling"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/productivity/handoff|handoff"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/engineering/domain-modeling|domain-modeling"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/engineering/codebase-design|codebase-design"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/engineering/triage|triage"
+  "mattpocock-skills|https://github.com/mattpocock/skills.git|skills/engineering/improve-codebase-architecture|improve-codebase-architecture"
 )
 link_extra_skills() {
   local dest="$1"; mkdir -p "$dest"
