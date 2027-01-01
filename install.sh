@@ -373,7 +373,7 @@ providers["modelscope"] = provider(
 providers["gemini"] = provider(
     "Google Gemini", "GEMINI_API_KEY",
     "https://generativelanguage.googleapis.com/v1beta/openai/",
-    ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
     disabled=["gemini-3.8-flash"])
 # NVIDIA NIM 免费开发者密钥（build.nvidia.com 生成，nvapi- 开头，需手机号验证；
 # 2026-12-20 实测调通（含工具调用）：qwen4-35b-a3b 4 秒、
