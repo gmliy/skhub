@@ -380,10 +380,11 @@ providers["gemini"] = provider(
 # nemotron-3.5-lightning 3 秒、laguna-xs 22 秒、
 # nemotron-3.5-super-vl-120b 7 秒、inkling-2-mini 6 秒、
 # inkling-2-small 39 秒（曾报 overloaded 重试后成功）。
-# kimi-k3.1-pro / glm-5.3-flash / minimax-m3.1-flash / step-5-preview
-# 2026-12-20 晚至 12-21 上午多次等满 120 秒无回复，2026-12-21 按用户
-# 要求移除（以后通道通了可再加）。nemotron-3-ultra 报 DEGRADED、
-# nemotron-3.5-bolt 两次超时，隐藏；目录带出的审核/翻译等杂模型一并隐藏）
+# kimi-k3.1-pro / glm-5.3-flash / minimax-m3.1-flash / step-5-preview /
+# nemotron-3.5-bolt 多次排队超时，2027-01-01 按用户要求移除并隐藏
+# （删条目会被目录自动带回列表，只能 disabled 隐藏）。
+# nemotron-3-ultra-550b 与 nemotron-3-nano-omni 2027-01-01 实测调通
+# （各约 1.2 秒），启用；目录带出的审核/翻译等杂模型一并隐藏）
 providers["nvidia"] = provider(
     "NVIDIA 英伟达", "NVIDIA_API_KEY",
     "https://integrate.api.nvidia.com/v1",
@@ -392,14 +393,14 @@ providers["nvidia"] = provider(
      "nvidia/nemotron-3.5-lightning-30b-a3b",
      "poolside/laguna-xs-2.1",
      "thinkingmachines/inkling-2-mini",
-     "thinkingmachines/inkling-2-small"],
+     "thinkingmachines/inkling-2-small",
+     "nvidia/nemotron-3-ultra-550b-a55b",
+     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"],
     disabled=["moonshotai/kimi-k3.1-pro", "z-ai/glm-5.3-flash",
               "minimaxai/minimax-m3.1-flash", "stepfun-ai/step-5-preview",
-              "nvidia/nemotron-3-ultra-550b-a55b",
               "nvidia/nemotron-3.5-bolt-e4b",
               "nvidia/ising-calibration-1.5-31b",
               "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
-              "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
               "nvidia/riva-translate-4b-instruct-v2"])
 # 阿里云百炼配置已于 2026-12-22 按用户要求删除；重跑安装时清掉旧配置
 providers.pop("bailian", None)
